@@ -1,0 +1,17 @@
+step,rows,note
+Raw orders,99441,"All statuses, Sep 2016 – Oct 2018"
+Outside Jan 2017 – Aug 2018 window (excluded),349,Launch months + data cut-off
+Status 'shipped' (excluded from delivery KPIs),1097,Never reached the customer
+Status 'unavailable' (excluded from delivery KPIs),602,Never reached the customer
+Status 'canceled' (excluded from delivery KPIs),580,Never reached the customer
+Status 'processing' (excluded from delivery KPIs),299,Never reached the customer
+Status 'invoiced' (excluded from delivery KPIs),296,Never reached the customer
+Status 'created' (excluded from delivery KPIs),5,Never reached the customer
+Status 'approved' (excluded from delivery KPIs),2,Never reached the customer
+Delivered but missing delivery date (excluded),8,Cannot compute delay
+Impossible / missing stage timestamps (flagged),185,Kept for late & review KPIs; excluded from seller-vs-carrier split
+Delivered orders with no items (excluded),0,No seller/value to attribute
+Multi-seller orders (kept; no single seller),1272,Excluded from seller-level metrics only
+Orders with 2+ reviews (kept latest),547,One score per order
+Delivered orders without review (kept),643,Excluded from review averages only
+Final delivered orders,96203,orders_clean.csv

@@ -1,0 +1,239 @@
+table _Measures
+	lineageTag: 237ccb17-cb18-5289-ab3c-dbf620342bdb
+
+	/// Delivered orders
+	measure 'Delivered Orders' = COUNTROWS ( fact_orders )
+		formatString: #,0
+		lineageTag: f50658da-d2c0-5179-8932-ba316b848fec
+
+	/// Orders delivered after the estimated date
+	measure 'Late Orders' = CALCULATE ( [Delivered Orders], fact_orders[is_late] = TRUE () )
+		formatString: #,0
+		lineageTag: 769d2bd4-c666-576d-b6a4-a0602f6f0b7e
+
+	/// Late orders ÷ delivered orders
+	measure 'Late Rate' = DIVIDE ( [Late Orders], [Delivered Orders] )
+		formatString: 0.0%
+		lineageTag: 7ee3710e-d3fb-56c7-805d-e2fff9d8ecbc
+
+	/// Share delivered on or before the estimate
+	measure 'On-time Rate' = IF ( NOT ISBLANK ( [Late Rate] ), 1 - [Late Rate] )
+		formatString: 0.0%
+		lineageTag: dbe6cf20-3787-53a2-a4e2-fcff6fb97dc3
+
+	/// Delivered orders with a review
+	measure 'Reviewed Orders' = CALCULATE ( [Delivered Orders], fact_orders[has_review] = TRUE () )
+		formatString: #,0
+		lineageTag: c90703d2-8cb2-5479-a7cb-83578922ec37
+
+	/// Average review score (1–5) of reviewed orders
+	measure 'Avg Review' = AVERAGE ( fact_orders[review_score] )
+		formatString: 0.00
+		lineageTag: 840b3d7a-6187-5a63-b28a-4a0a7e9eba0d
+
+	/// Share of reviews scoring 1–2
+	measure 'Negative Review Rate' =
+			DIVIDE (
+			    CALCULATE ( [Delivered Orders], fact_orders[is_negative_review] = TRUE () ),
+			    [Reviewed Orders]
+			)
+		formatString: 0.0%
+		lineageTag: e6445000-23d4-5b73-a723-0bacd96899a0
+
+	/// Average days past the estimate, late orders only
+	measure 'Avg Days Late' = CALCULATE ( AVERAGE ( fact_orders[days_vs_estimate] ), fact_orders[is_late] = TRUE () )
+		formatString: 0.0
+		lineageTag: fac748ad-03d1-58cc-8ec5-702eb497b7e0
+
+	/// Median days from purchase to delivery
+	measure 'Median Delivery Days' = MEDIAN ( fact_orders[delivery_days] )
+		formatString: 0.0
+		lineageTag: 81e7fbd8-b5c1-5255-80bc-636a1f870959
+
+	/// Median days from purchase to the estimated date
+	measure 'Median Promised Days' = MEDIAN ( fact_orders[promised_days] )
+		formatString: 0.0
+		lineageTag: a673dd01-915c-5582-9ffe-568fc2dc718d
+
+	/// Median days from purchase to carrier handover
+	measure 'Median Handover Days' = MEDIAN ( fact_orders[handover_days] )
+		formatString: 0.0
+		lineageTag: 88dfce5c-091d-5925-ac8e-2820d99dd9f8
+
+	/// Median days from carrier handover to delivery
+	measure 'Median Transit Days' = MEDIAN ( fact_orders[transit_days] )
+		formatString: 0.0
+		lineageTag: 4955a4fa-3c96-5550-92eb-75f8dfe88f65
+
+	/// Share of orders where the seller missed the carrier-handover deadline
+	measure 'Missed Handover Rate' =
+			DIVIDE (
+			    CALCULATE ( [Delivered Orders], fact_orders[missed_handover_deadline] = TRUE () ),
+			    CALCULATE ( [Delivered Orders], NOT ISBLANK ( fact_orders[missed_handover_deadline] ) )
+			)
+		formatString: 0.0%
+		lineageTag: b47061fe-8762-5636-a4e6-b0e8fac1afac
+
+	/// Share of late orders whose seller handed over in time (so the delay was in carrier transit)
+	measure 'Late With On-time Handover' =
+			DIVIDE (
+			    CALCULATE ( [Delivered Orders], fact_orders[is_late] = TRUE (), fact_orders[missed_handover_deadline] == FALSE () ),
+			    CALCULATE ( [Delivered Orders], fact_orders[is_late] = TRUE (), NOT ISBLANK ( fact_orders[missed_handover_deadline] ) )
+			)
+		formatString: 0%
+		lineageTag: 0b1db6b9-7c0d-5e0f-9bc6-6319e8a43cb5
+
+	/// Late rate when the seller missed the handover deadline
+	measure 'Late Rate If Seller Missed' = CALCULATE ( [Late Rate], fact_orders[missed_handover_deadline] = TRUE () )
+		formatString: 0.0%
+		lineageTag: 78ec9f15-e5e6-5e54-aa67-3085e5e673fa
+
+	/// Late rate when the seller met the handover deadline
+	measure 'Late Rate If Seller On Time' = CALCULATE ( [Late Rate], fact_orders[missed_handover_deadline] == FALSE () )
+		formatString: 0.0%
+		lineageTag: 22377f8c-8d52-5925-aa87-628ddd20e141
+
+	/// Late rate of all single-seller orders (the fixed benchmark)
+	measure 'Marketplace Late Rate' = CALCULATE ( [Late Rate], ALL ( fact_orders ), ALL ( dim_seller ), fact_orders[seller_key] <> "MULTI" )
+		formatString: 0.0%
+		lineageTag: a8250809-bae8-5987-b1e2-27731534c5fa
+
+	/// Late orders above what the marketplace late rate would produce
+	measure 'Excess Late Orders' = [Late Orders] - [Delivered Orders] * [Marketplace Late Rate]
+		formatString: #,0
+		lineageTag: 803fa9ab-f1e6-5e25-a6cd-1d22f8013e41
+
+	/// Sellers with at least 30 orders
+	measure 'Scorecard Sellers' = COUNTROWS ( CALCULATETABLE ( VALUES ( dim_seller[seller_key] ), dim_seller[in_scorecard] = TRUE () ) )
+		formatString: #,0
+		lineageTag: 30eb2ad3-780c-5f1c-9e08-5138b013a586
+
+	/// Total excess late orders of scorecard sellers above the benchmark
+	measure 'Excess Late Orders (Above-average Sellers)' =
+			VAR Sellers = CALCULATETABLE ( VALUES ( dim_seller[seller_key] ), dim_seller[in_scorecard] = TRUE () )
+			RETURN
+			    SUMX ( FILTER ( Sellers, [Excess Late Orders] > 0 ), [Excess Late Orders] )
+		formatString: #,0
+		lineageTag: cad170ca-3969-5e3a-836e-4616b1361569
+
+	/// Excess late orders of the 20 highest-priority sellers
+	measure 'Excess Late Orders (Top 20 Sellers)' =
+			VAR Sellers = CALCULATETABLE ( VALUES ( dim_seller[seller_key] ), dim_seller[in_scorecard] = TRUE () )
+			RETURN
+			    SUMX ( TOPN ( 20, Sellers, [Excess Late Orders], DESC ), [Excess Late Orders] )
+		formatString: #,0
+		lineageTag: 8dcbac2e-95a5-58d6-948a-797cdfc6315b
+
+	/// Orders on a route, for routes with at least 300 orders
+	measure 'Route Orders' =
+			VAR n = [Delivered Orders]
+			RETURN
+			    IF ( n >= 300 && NOT ISBLANK ( SELECTEDVALUE ( fact_orders[route] ) ), n )
+		formatString: #,0
+		lineageTag: f746858b-79ce-5b62-bd34-75a38251de33
+
+	/// Late rate, qualifying routes
+	measure 'Route Late Rate' = IF ( NOT ISBLANK ( [Route Orders] ), [Late Rate] )
+		formatString: 0.0%
+		lineageTag: 51d3d50a-8c43-556f-91cf-b3cbe1139b5f
+
+	/// Median transit days, qualifying routes
+	measure 'Route Median Transit Days' = IF ( NOT ISBLANK ( [Route Orders] ), [Median Transit Days] )
+		formatString: 0.0
+		lineageTag: aaaf6fee-7962-5f06-b4c7-00b372cef704
+
+	/// Excess late orders, qualifying routes
+	measure 'Route Excess Late Orders' = IF ( NOT ISBLANK ( [Route Orders] ), [Excess Late Orders] )
+		formatString: #,0
+		lineageTag: 4a02bde8-b3ee-5d4b-8cd7-cd81f2d5f15c
+
+	/// Average review, on-time orders
+	measure 'Avg Review On Time' = CALCULATE ( [Avg Review], fact_orders[is_late] = FALSE () )
+		formatString: 0.00
+		lineageTag: e3ff9e69-6d01-5669-b421-abf06f553941
+
+	/// Average review, late orders
+	measure 'Avg Review Late' = CALCULATE ( [Avg Review], fact_orders[is_late] = TRUE () )
+		formatString: 0.00
+		lineageTag: b4050230-1c0f-53d4-9254-6a9e11e6a360
+
+	/// On-time minus late average review; blank when a state has under 500 reviewed or 30 late reviewed orders
+	measure 'Review Gap (Late vs On Time)' =
+			VAR LateReviewed = CALCULATE ( [Reviewed Orders], fact_orders[is_late] = TRUE () )
+			RETURN
+			    IF ( LateReviewed >= 30 && [Reviewed Orders] >= 500, [Avg Review On Time] - [Avg Review Late] )
+		formatString: 0.00
+		lineageTag: 1c91ad9f-4257-5f38-a4ce-6cae707dce5d
+
+	/// Order items
+	measure Items = COUNTROWS ( fact_items )
+		formatString: #,0
+		lineageTag: d5e28586-6144-57a3-9a1a-9341ae9b3326
+
+	/// Average review of the orders the items belong to (item-weighted)
+	measure 'Item Avg Review' = AVERAGEX ( fact_items, RELATED ( fact_orders[review_score] ) )
+		formatString: 0.00
+		lineageTag: 31c93e75-7bcf-58c3-b5f6-6bf00fec8ce6
+
+	/// Share of items in late orders
+	measure 'Item Late Rate' = AVERAGEX ( fact_items, IF ( RELATED ( fact_orders[is_late] ), 1, 0 ) )
+		formatString: 0.0%
+		lineageTag: 45be6170-11c8-5857-8034-947196452ade
+
+	/// Median freight cost ÷ item price
+	measure 'Median Freight Ratio' = MEDIAN ( fact_items[freight_ratio] )
+		formatString: 0%
+		lineageTag: c0d0ebb4-3b06-59c5-806d-7d991e46d535
+
+	/// Average item price
+	measure 'Avg Item Price' = AVERAGE ( fact_items[price] )
+		formatString: R$ #,0
+		lineageTag: 52a8591b-825a-5e21-8f2b-778874dd155b
+
+	/// Items, categories with at least 500 items
+	measure 'Category Items' =
+			VAR n = [Items]
+			RETURN
+			    IF ( n >= 500, n )
+		formatString: #,0
+		lineageTag: 23c056a9-70e4-5bf3-b4a6-c3dded1a38bf
+
+	/// Item avg review, qualifying categories
+	measure 'Category Avg Review' = IF ( NOT ISBLANK ( [Category Items] ), [Item Avg Review] )
+		formatString: 0.00
+		lineageTag: c50b9110-c8ca-5e12-8e16-ade5bfc33ffd
+
+	/// Item late rate, qualifying categories
+	measure 'Category Late Rate' = IF ( NOT ISBLANK ( [Category Items] ), [Item Late Rate] )
+		formatString: 0.0%
+		lineageTag: cb628501-c831-5fca-b9f3-d78a8bdc4891
+
+	/// Median freight ratio, qualifying categories
+	measure 'Category Freight Ratio' = IF ( NOT ISBLANK ( [Category Items] ), [Median Freight Ratio] )
+		formatString: 0%
+		lineageTag: d8b0c5ef-d248-5790-a9ff-8e65ee1572f0
+
+	/// Avg item price, qualifying categories
+	measure 'Category Avg Price' = IF ( NOT ISBLANK ( [Category Items] ), [Avg Item Price] )
+		formatString: R$ #,0
+		lineageTag: 045582e7-f8c4-5984-89fc-450dc03b561b
+
+	column Value
+		dataType: double
+		isHidden
+		lineageTag: 237800b4-6883-506d-b6bc-2c1125b86fca
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Value = number], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

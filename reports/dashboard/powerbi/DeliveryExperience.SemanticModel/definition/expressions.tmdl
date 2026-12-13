@@ -1,0 +1,5 @@
+expression DataFolder = "D:\09_Aniruddha-Data-Analysis\02_Projects\marketplace-delivery-experience\data\processed\powerbi\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 9a294355-1b29-5afd-a189-52ba717420f0
+
+	annotation PBI_ResultType = Text
+

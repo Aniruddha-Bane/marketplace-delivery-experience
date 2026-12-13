@@ -1,0 +1,66 @@
+table dim_seller
+	lineageTag: e175fefc-0afa-5bd9-85c1-8db5ac078418
+
+	column seller_key
+		dataType: string
+		lineageTag: ba9ee2d0-9e1d-57c6-9266-efaac4df7237
+		summarizeBy: none
+		sourceColumn: seller_key
+
+		annotation SummarizationSetBy = User
+
+	column seller_state
+		dataType: string
+		lineageTag: a1b96f16-f2c9-5398-8439-13120f82322c
+		summarizeBy: none
+		sourceColumn: seller_state
+
+		annotation SummarizationSetBy = User
+
+	column priority_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 4706ef80-0088-5255-a512-8cdf8f4161ed
+		summarizeBy: none
+		sourceColumn: priority_rank
+
+		annotation SummarizationSetBy = User
+
+	column excess_late_orders
+		dataType: double
+		formatString: 0.0
+		lineageTag: f933a5df-ea8a-55a4-b2ac-0b3c06e06332
+		summarizeBy: none
+		sourceColumn: excess_late_orders
+
+		annotation SummarizationSetBy = User
+
+	column in_scorecard
+		dataType: boolean
+		lineageTag: 19059fbc-6326-5359-853d-d4a5f85ec484
+		summarizeBy: none
+		sourceColumn: in_scorecard
+
+		annotation SummarizationSetBy = User
+
+	column seller_short
+		dataType: string
+		lineageTag: 3baccd9b-271d-5585-ab7e-6378d7ab6e63
+		summarizeBy: none
+		sourceColumn: seller_short
+
+		annotation SummarizationSetBy = User
+
+	partition dim_seller = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_seller.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.TransformColumns(Promoted, {}, each if _ = "" then null else _),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"seller_key", type text}, {"seller_state", type text}, {"priority_rank", Int64.Type}, {"excess_late_orders", type number}, {"in_scorecard", type logical}, {"seller_short", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

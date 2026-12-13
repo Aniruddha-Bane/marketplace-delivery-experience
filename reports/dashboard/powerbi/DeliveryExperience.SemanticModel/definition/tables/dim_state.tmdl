@@ -1,0 +1,32 @@
+table dim_state
+	lineageTag: 3fb009d9-68c4-5b33-bf8a-4a71a6b92211
+
+	column state
+		dataType: string
+		lineageTag: 1d0de0e2-6f67-5171-b825-ad99e02a3a25
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = User
+
+	column region
+		dataType: string
+		lineageTag: e6ac7d76-3a46-5f13-a3c6-2e6821700f57
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	partition dim_state = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_state.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.TransformColumns(Promoted, {}, each if _ = "" then null else _),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"state", type text}, {"region", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

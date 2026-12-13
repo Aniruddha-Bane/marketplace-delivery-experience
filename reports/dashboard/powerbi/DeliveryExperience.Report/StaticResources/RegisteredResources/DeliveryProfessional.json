@@ -1,0 +1,137 @@
+{
+  "name": "DeliveryProfessional",
+  "dataColors": [
+    "#1D4ED8",
+    "#D97706",
+    "#B91C1C",
+    "#94A3B8",
+    "#0EA5E9",
+    "#7C3AED",
+    "#059669",
+    "#DB2777"
+  ],
+  "foreground": "#0F172A",
+  "background": "#FFFFFF",
+  "tableAccent": "#1D4ED8",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F172A"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F172A",
+      "fontSize": 12
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F172A"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#0F172A",
+      "fontSize": 10
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F1F5F9"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E2E8F0"
+              }
+            },
+            "radius": 8
+          }
+        ],
+        "subTitle": [
+          {
+            "color": {
+              "solid": {
+                "color": "#64748B"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "values": [
+          {
+            "fontSize": 11
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontSize": 11,
+            "bold": true
+          }
+        ],
+        "rowHeaders": [
+          {
+            "fontSize": 11
+          }
+        ],
+        "total": [
+          {
+            "fontSize": 11
+          }
+        ]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "values": [
+          {
+            "fontSize": 11
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontSize": 11,
+            "bold": true
+          }
+        ],
+        "rowHeaders": [
+          {
+            "fontSize": 11
+          }
+        ],
+        "total": [
+          {
+            "fontSize": 11
+          }
+        ]
+      }
+    }
+  }
+}

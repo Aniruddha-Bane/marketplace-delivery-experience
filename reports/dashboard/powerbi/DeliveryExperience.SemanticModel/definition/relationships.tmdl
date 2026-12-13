@@ -1,0 +1,16 @@
+relationship ccc1a92f-88e8-5bc8-a1a8-4180ed1a0fef
+	fromColumn: fact_orders.seller_key
+	toColumn: dim_seller.seller_key
+
+relationship 841c3853-7765-5163-bf58-a67e0434acd7
+	fromColumn: fact_orders.date
+	toColumn: dim_date.date
+
+relationship 30c688fa-8636-5eba-ba76-c6837870605c
+	fromColumn: fact_orders.customer_state
+	toColumn: dim_state.state
+
+relationship df07d690-aa3b-574c-9ac3-2893a31db078
+	fromColumn: fact_items.order_id
+	toColumn: fact_orders.order_id
+

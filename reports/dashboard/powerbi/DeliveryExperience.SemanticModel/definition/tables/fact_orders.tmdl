@@ -1,0 +1,216 @@
+table fact_orders
+	lineageTag: 1c7b66ad-934b-591b-a3a2-6f5fa07097eb
+
+	column order_id
+		dataType: string
+		lineageTag: a542edc1-e0d0-57ae-9579-a0d00e6f98ed
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_state
+		dataType: string
+		lineageTag: ff2ed6a5-1146-5399-9d96-85e518571826
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = User
+
+	column route
+		dataType: string
+		lineageTag: 2cce2a31-674f-5556-94bf-9dc796b1c950
+		summarizeBy: none
+		sourceColumn: route
+
+		annotation SummarizationSetBy = User
+
+	column purchase_ts
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 8fb36869-84d0-5699-bdbd-fc27c6d50db8
+		summarizeBy: none
+		sourceColumn: purchase_ts
+
+		annotation SummarizationSetBy = User
+
+	column is_late
+		dataType: boolean
+		lineageTag: a8a33f51-05e3-5943-9140-81264694bd63
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = User
+
+	column days_vs_estimate
+		dataType: int64
+		formatString: 0
+		lineageTag: 37cb4539-0ca3-55d6-99b3-58dde21cf74d
+		summarizeBy: none
+		sourceColumn: days_vs_estimate
+
+		annotation SummarizationSetBy = User
+
+	column delay_bucket
+		dataType: string
+		lineageTag: 6cbaa7c9-33eb-572a-ae16-5a5fd8eb649b
+		summarizeBy: none
+		sourceColumn: delay_bucket
+		sortByColumn: delay_bucket_order
+
+		annotation SummarizationSetBy = User
+
+	column delivery_days
+		dataType: double
+		formatString: 0.0
+		lineageTag: 96f73f32-df0c-5472-9729-edf3bbff732a
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = User
+
+	column promised_days
+		dataType: int64
+		formatString: 0
+		lineageTag: d781e2a2-eb6e-554a-b0b0-e25689de254b
+		summarizeBy: none
+		sourceColumn: promised_days
+
+		annotation SummarizationSetBy = User
+
+	column handover_days
+		dataType: double
+		formatString: 0.0
+		lineageTag: 97a47ce9-3f26-501b-a7f3-3ad1b13f06e9
+		summarizeBy: none
+		sourceColumn: handover_days
+
+		annotation SummarizationSetBy = User
+
+	column transit_days
+		dataType: double
+		formatString: 0.0
+		lineageTag: cc058a05-6bed-5334-8fc9-c7203e5f84a0
+		summarizeBy: none
+		sourceColumn: transit_days
+
+		annotation SummarizationSetBy = User
+
+	column missed_handover_deadline
+		dataType: boolean
+		lineageTag: fa716237-7b5f-5d12-8fdc-87670e153636
+		summarizeBy: none
+		sourceColumn: missed_handover_deadline
+
+		annotation SummarizationSetBy = User
+
+	column n_items
+		dataType: int64
+		formatString: 0
+		lineageTag: d54dc31f-c152-5132-bb07-10f1bd39d9d6
+		summarizeBy: none
+		sourceColumn: n_items
+
+		annotation SummarizationSetBy = User
+
+	column n_sellers
+		dataType: int64
+		formatString: 0
+		lineageTag: 43ed5c7c-c546-5218-8632-02ec34abc35a
+		summarizeBy: none
+		sourceColumn: n_sellers
+
+		annotation SummarizationSetBy = User
+
+	column order_value
+		dataType: decimal
+		formatString: R$ #,0.00
+		lineageTag: 88ef4108-eb16-5fad-acc2-93c0675daaa9
+		summarizeBy: sum
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = User
+
+	column freight_value
+		dataType: decimal
+		formatString: R$ #,0.00
+		lineageTag: 0dedf863-e4a9-54fb-905c-0f584012ee2a
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = User
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: c0ca46a1-02af-5b18-9443-d175f8cf22f4
+		summarizeBy: none
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = User
+
+	column has_review
+		dataType: boolean
+		lineageTag: 22f21839-a708-5923-9ce6-fbae18a2197d
+		summarizeBy: none
+		sourceColumn: has_review
+
+		annotation SummarizationSetBy = User
+
+	column is_negative_review
+		dataType: boolean
+		lineageTag: 251ef697-66e8-5975-bfbb-dd901d444b2a
+		summarizeBy: none
+		sourceColumn: is_negative_review
+
+		annotation SummarizationSetBy = User
+
+	column seller_key
+		dataType: string
+		isHidden
+		lineageTag: 33554e46-b91a-5b86-8508-8aee637835ae
+		summarizeBy: none
+		sourceColumn: seller_key
+
+		annotation SummarizationSetBy = User
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 2e5ce7df-316a-56b3-aa84-e2ac83a9f090
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column delay_bucket_order
+		dataType: int64
+		isHidden
+		lineageTag: 2f399860-c15b-57b2-93ab-7a870599357c
+		summarizeBy: none
+		sourceColumn: delay_bucket_order
+
+		annotation SummarizationSetBy = User
+
+	column delivery_status
+		dataType: string
+		lineageTag: 754763bc-dfdb-5f78-8b8d-5192bf03fe17
+		summarizeBy: none
+		sourceColumn: delivery_status
+
+		annotation SummarizationSetBy = User
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.TransformColumns(Promoted, {}, each if _ = "" then null else _),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"order_id", type text}, {"customer_state", type text}, {"route", type text}, {"purchase_ts", type datetime}, {"is_late", type logical}, {"days_vs_estimate", Int64.Type}, {"delay_bucket", type text}, {"delivery_days", type number}, {"promised_days", Int64.Type}, {"handover_days", type number}, {"transit_days", type number}, {"missed_handover_deadline", type logical}, {"n_items", Int64.Type}, {"n_sellers", Int64.Type}, {"order_value", Currency.Type}, {"freight_value", Currency.Type}, {"review_score", Int64.Type}, {"has_review", type logical}, {"is_negative_review", type logical}, {"seller_key", type text}, {"date", type date}, {"delay_bucket_order", Int64.Type}, {"delivery_status", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
